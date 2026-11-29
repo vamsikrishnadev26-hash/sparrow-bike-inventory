@@ -1,0 +1,13 @@
+node_modules/
+web/dist/
+bin/
+obj/
+TestResults/
+data/*.db
+data/*.db-*
+.vs/
+.vscode/
+.idea/
+*.user
+.DS_Store
+*.log
