@@ -96,7 +96,7 @@ I chose not to build an online store or booking system first. Those solve proble
 | Cost price and margins | Kept the model small. Price is retail only. |
 
 ### Technical choices
-- **ASP.NET Core Minimal API:** a small, fast API with very little ceremony. Seven endpoints don't need controllers. It's also the stack I know best, so I can explain and extend every line.
+- **ASP.NET Core Minimal API:** a small, fast API with very little ceremony. Seven endpoints don't need controllers. It's also the stack I'm most comfortable with.
 - **EF Core + SQLite:** a real relational database stored in one file, with zero setup for whoever runs this. The right size for one shop. Moving to SQL Server or Postgres is a provider change (`UseSqlServer`) plus migrations.
 - **Business rules in one service (`InventoryService`).** Endpoints only validate input and map results to HTTP. Exceptions (`NotFoundException`, `ConflictException`) become 404 and 409 in one middleware, so every error has the same JSON shape.
 - **Stock changes are recorded as movements, not edits.** Quantity is only changed by `RecordMovementAsync`, which updates the item and writes the history row in one transaction. That gives an audit trail and stops anyone typing over the number. `PUT /items/{id}` deliberately ignores quantity.
