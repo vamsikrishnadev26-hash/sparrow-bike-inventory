@@ -154,7 +154,7 @@ I didn't add frontend unit tests. The UI is thin over the API, so with limited t
 6. CSV import/export, so the shop can load its existing spreadsheet.
 
 ### Time spent
-About **X hours** in total. *(Fill in before submitting.)*
+About 3 hours in total: ~1.5 hours scoping and building with an AI assistant, and ~1.5 hours reviewing, running and testing the code myself and getting it ready to submit.
 
 ### Use of AI tools
-*(Edit to match what you actually did.)* I used Claude (Anthropic) as a pair programmer to scaffold the project, draft code and tests, and draft this README from my scoping decisions. I reviewed, ran and tested everything, and adjusted it where needed. I can explain and extend every part of it.
+I used Claude (an AI assistant) to help me write the code, tests and this README, based on my decisions about what to build. I went through all of it myself, ran the app and the tests, and made changes where needed.
