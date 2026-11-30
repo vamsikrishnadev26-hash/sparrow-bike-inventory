@@ -60,7 +60,7 @@ public class InventoryService(AppDbContext db, TimeProvider clock)
         return (item, movements);
     }
 
-    public async Task<Item> CreateAsync(ItemInput input)
+    public async Task<Item> CreateAsync(ItemInput input, string createdBy = "system")
     {
         if (await db.Items.AnyAsync(i => i.Sku == input.Sku))
         {
@@ -90,6 +90,7 @@ public class InventoryService(AppDbContext db, TimeProvider clock)
                 QuantityChange = input.Quantity,
                 QuantityAfter = input.Quantity,
                 Note = "Opening stock",
+                CreatedBy = createdBy,
                 CreatedAt = now,
             });
         }
@@ -127,7 +128,7 @@ public class InventoryService(AppDbContext db, TimeProvider clock)
     /// The quantity update and the history row are saved in one transaction,
     /// and stock can never go below zero.
     /// </summary>
-    public async Task RecordMovementAsync(int id, string type, int quantity, string note)
+    public async Task RecordMovementAsync(int id, string type, int quantity, string note, string createdBy = "system")
     {
         await using var transaction = await db.Database.BeginTransactionAsync();
 
@@ -158,6 +159,7 @@ public class InventoryService(AppDbContext db, TimeProvider clock)
             QuantityChange = change,
             QuantityAfter = after,
             Note = note,
+            CreatedBy = createdBy,
             CreatedAt = now,
         });
 

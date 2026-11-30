@@ -21,6 +21,7 @@ export interface Movement {
   quantityChange: number;
   quantityAfter: number;
   note: string;
+  createdBy: string;
   createdAt: string;
 }
 
@@ -44,3 +45,19 @@ export interface ItemInput {
 }
 
 export type FieldErrors = Partial<Record<string, string>>;
+
+export type Role = 'Owner' | 'Staff';
+
+/** The signed-in user. */
+export interface User {
+  username: string;
+  role: Role;
+}
+
+/** A row on the owner's Staff page. */
+export interface StaffUser {
+  id: number;
+  username: string;
+  role: Role;
+  isActive: boolean;
+}

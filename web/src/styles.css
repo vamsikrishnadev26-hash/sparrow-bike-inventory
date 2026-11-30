@@ -27,6 +27,17 @@ h1, h2, h3 { margin: 0; }
 .header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; }
 .header h1 { font-size: 1.6rem; }
 .subtitle { margin: 2px 0 0; color: var(--muted); }
+.header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+/* Login page */
+.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.login-card {
+  width: min(380px, 100%); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+.login-card h1 { font-size: 1.5rem; }
+.login-card .subtitle { margin-top: -10px; }
+.login-card .alert { margin: 0; }
 
 /* Buttons are sized for a counter tablet as well as a mouse. */
 .btn {
@@ -123,3 +134,18 @@ label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; font
   .row { grid-template-columns: 1fr; }
   th:nth-child(2), td:nth-child(2), th:nth-child(3), td:nth-child(3) { display: none; }
 }
+
+/* Staff page */
+.staff { display: flex; flex-direction: column; gap: 14px; }
+.staff > p { margin: 0; }
+.success { background: #eef5f1; color: var(--accent); padding: 10px 14px; border-radius: 8px; margin: 0; }
+.status { display: inline-block; font-size: 0.8rem; font-weight: 600; border-radius: 999px; padding: 2px 10px; }
+.status.active { background: #eef5f1; color: var(--accent); }
+.status.inactive { background: var(--out-bg); color: var(--out); }
+.btn.danger { color: var(--out); border-color: #f0c4c0; }
+.btn.danger:hover:not(:disabled) { border-color: var(--out); }
+.inline-form { display: inline-flex; gap: 6px; align-items: center; }
+.inline-form input { width: 160px; min-height: 34px; }
+.add-person h3 { margin: 0; }
+.row.three { grid-template-columns: 1fr 1fr 160px; }
+@media (max-width: 640px) { .row.three { grid-template-columns: 1fr; } }

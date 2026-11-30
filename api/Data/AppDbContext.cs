@@ -7,6 +7,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     public DbSet<Item> Items => Set<Item>();
     public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<User> Users => Set<User>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -36,6 +37,13 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .WithMany(i => i.Movements)
                 .HasForeignKey(m => m.ItemId);
             movement.HasIndex(m => m.ItemId);
+        });
+
+        modelBuilder.Entity<User>(user =>
+        {
+            user.Property(u => u.Username).HasMaxLength(50).UseCollation("NOCASE");
+            user.HasIndex(u => u.Username).IsUnique();
+            user.Property(u => u.Role).HasMaxLength(10);
         });
     }
 }

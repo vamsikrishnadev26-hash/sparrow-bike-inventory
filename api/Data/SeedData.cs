@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Sparrow.Api.Domain;
 using Sparrow.Api.Services;
 
@@ -42,6 +44,24 @@ public static class SeedData
         ("CO2-16G-2", 4, "Walk-in sale"),
         ("LGT-SET-USB", 1, "Walk-in sale"),
     ];
+
+    /// <summary>
+    /// On a brand-new database, creates the demo accounts: one owner and one staff member.
+    /// Passwords are hashed with ASP.NET Core Identity's PasswordHasher (never stored as plain text).
+    /// </summary>
+    public static async Task EnsureDefaultUsersAsync(
+        AppDbContext db, IPasswordHasher<User> hasher, IEnumerable<(string Username, string Password, string Role)> accounts)
+    {
+        if (await db.Users.AnyAsync()) return;
+
+        foreach (var (username, password, role) in accounts)
+        {
+            var user = new User { Username = username, Role = role };
+            user.PasswordHash = hasher.HashPassword(user, password);
+            db.Users.Add(user);
+        }
+        await db.SaveChangesAsync();
+    }
 
     public static async Task ApplyAsync(InventoryService inventory)
     {

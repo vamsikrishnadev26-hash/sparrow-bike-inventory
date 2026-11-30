@@ -72,6 +72,37 @@ public static partial class Validation
         return errors;
     }
 
+    [GeneratedRegex("^[A-Za-z0-9._-]{3,50}$")]
+    private static partial Regex UsernamePattern();
+
+    public static Dictionary<string, string> ValidateNewUser(NewUserRequest? request)
+    {
+        var errors = new Dictionary<string, string>();
+        var username = request?.Username?.Trim() ?? "";
+        if (!UsernamePattern().IsMatch(username))
+        {
+            errors["username"] = "username must be 3-50 letters, numbers, dots, dashes or underscores";
+        }
+        if (request?.Role is null || !Roles.All.Contains(request.Role))
+        {
+            errors["role"] = $"role must be one of: {string.Join(", ", Roles.All)}";
+        }
+        ValidatePassword(request?.Password, errors);
+        return errors;
+    }
+
+    public static void ValidatePassword(string? password, Dictionary<string, string> errors)
+    {
+        if (password is null || password.Length < 6)
+        {
+            errors["password"] = "password must be at least 6 characters";
+        }
+        else if (password.Length > 100)
+        {
+            errors["password"] = "password must be 100 characters or fewer";
+        }
+    }
+
     private static string Text(string? value, string field, int min, int max, Dictionary<string, string> errors)
     {
         var trimmed = value?.Trim() ?? "";

@@ -57,10 +57,11 @@ public record MovementResponse(
     int QuantityChange,
     int QuantityAfter,
     string Note,
+    string CreatedBy,
     DateTimeOffset CreatedAt)
 {
     public static MovementResponse From(StockMovement m) =>
-        new(m.Id, m.Type, m.QuantityChange, m.QuantityAfter, m.Note, m.CreatedAt);
+        new(m.Id, m.Type, m.QuantityChange, m.QuantityAfter, m.Note, m.CreatedBy, m.CreatedAt);
 }
 
 public record ItemDetailResponse : ItemResponse
@@ -97,4 +98,25 @@ public static class ApiErrors
 
     public static IResult NotFound(string message) =>
         Results.Json(new ErrorEnvelope(new ApiError(message)), statusCode: 404);
+
+    public static IResult Unauthorized(string message) =>
+        Results.Json(new ErrorEnvelope(new ApiError(message)), statusCode: 401);
+}
+
+// ---- Auth ----
+
+public record LoginRequest(string? Username, string? Password);
+
+/// <summary>The signed-in user.</summary>
+public record UserResponse(string Username, string Role);
+
+// ---- Staff accounts (owner only) ----
+
+public record NewUserRequest(string? Username, string? Password, string? Role);
+
+public record PasswordRequest(string? Password);
+
+public record StaffUserResponse(int Id, string Username, string Role, bool IsActive)
+{
+    public static StaffUserResponse From(User u) => new(u.Id, u.Username, u.Role, u.IsActive);
 }

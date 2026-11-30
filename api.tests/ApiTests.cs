@@ -27,9 +27,18 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     }
 }
 
-public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
+public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>, IAsyncLifetime
 {
     private readonly HttpClient _client = factory.CreateClient();
+
+    // Sign in with the default staff account before each test; the client keeps the cookie.
+    public async Task InitializeAsync()
+    {
+        var login = await _client.PostAsJsonAsync("/api/auth/login", new { username = "staff", password = "bike123" });
+        login.EnsureSuccessStatusCode();
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
 
     private static object ValidItem(string sku) => new
     {
@@ -142,7 +151,9 @@ public class ApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var sale = await _client.PostAsJsonAsync($"/api/items/{id}/movements", new { type = "SELL", quantity = 2, note = "Walk-in" });
         Assert.Equal(HttpStatusCode.Created, sale.StatusCode);
-        Assert.Equal(1, (await Json(sale)).GetProperty("quantity").GetInt32());
+        var saleBody = await Json(sale);
+        Assert.Equal(1, saleBody.GetProperty("quantity").GetInt32());
+        Assert.Equal("staff", saleBody.GetProperty("movements")[0].GetProperty("createdBy").GetString());
 
         var reorder = await Json(await _client.GetAsync("/api/reorder"));
         var entry = reorder.EnumerateArray().Single(i => i.GetProperty("sku").GetString() == "CHN-LOW");

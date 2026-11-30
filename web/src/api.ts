@@ -1,4 +1,4 @@
-import type { FieldErrors, Item, ItemDetail, ItemInput, MovementType, ReorderItem } from './types';
+import type { FieldErrors, Item, ItemDetail, ItemInput, MovementType, ReorderItem, Role, StaffUser, User } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -9,6 +9,12 @@ export class ApiError extends Error {
     this.status = status;
     this.fields = fields;
   }
+}
+
+// Called when the server says we're not signed in (e.g. the session expired), so the app can show the login page.
+let unauthorizedHandler: (() => void) | null = null;
+export function onUnauthorized(handler: () => void) {
+  unauthorizedHandler = handler;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -23,6 +29,9 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   const data = await res.json().catch(() => null);
+  if (res.status === 401 && !path.startsWith('/api/auth/')) {
+    unauthorizedHandler?.();
+  }
   if (!res.ok) {
     throw new ApiError(data?.error?.message ?? `Request failed (${res.status})`, res.status, data?.error?.fields);
   }
@@ -36,6 +45,11 @@ export interface ItemFilters {
 }
 
 export const api = {
+  me: () => request<User>('/api/auth/me'),
+  login: (username: string, password: string) =>
+    request<User>('/api/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) }),
+  logout: () => request<void>('/api/auth/logout', { method: 'POST' }),
+
   listItems(filters: ItemFilters) {
     const params = new URLSearchParams();
     if (filters.search) params.set('search', filters.search);
@@ -51,4 +65,13 @@ export const api = {
   recordMovement: (id: number, movement: { type: MovementType; quantity: number; note: string }) =>
     request<ItemDetail>(`/api/items/${id}/movements`, { method: 'POST', body: JSON.stringify(movement) }),
   reorderList: () => request<ReorderItem[]>('/api/reorder'),
+
+  // Owner only
+  listUsers: () => request<StaffUser[]>('/api/users'),
+  createUser: (username: string, password: string, role: Role) =>
+    request<StaffUser>('/api/users', { method: 'POST', body: JSON.stringify({ username, password, role }) }),
+  deactivateUser: (id: number) => request<StaffUser>(`/api/users/${id}/deactivate`, { method: 'POST' }),
+  activateUser: (id: number) => request<StaffUser>(`/api/users/${id}/activate`, { method: 'POST' }),
+  resetPassword: (id: number, password: string) =>
+    request<StaffUser>(`/api/users/${id}/password`, { method: 'POST', body: JSON.stringify({ password }) }),
 };

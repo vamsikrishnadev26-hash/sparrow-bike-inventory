@@ -141,7 +141,7 @@ export default function ItemDrawer({ itemId, initialAction, onClose, onChanged, 
               </span>
               <div>
                 <div>{MOVEMENT_LABELS[m.type]}{m.note && ` · ${m.note}`}</div>
-                <div className="muted">{formatDateTime(m.createdAt)} · {m.quantityAfter} after</div>
+                <div className="muted">{formatDateTime(m.createdAt)} · by {m.createdBy} · {m.quantityAfter} after</div>
               </div>
             </li>
           ))}

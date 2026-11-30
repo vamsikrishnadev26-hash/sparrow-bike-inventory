@@ -52,5 +52,9 @@ public class StockMovement
     public int QuantityChange { get; set; }
     public int QuantityAfter { get; set; }
     public string Note { get; set; } = "";
+
+    /// <summary>Username of the person who made the change ("system" for sample data).</summary>
+    public string CreatedBy { get; set; } = "";
+
     public DateTimeOffset CreatedAt { get; set; }
 }
